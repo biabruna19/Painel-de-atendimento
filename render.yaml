@@ -1,0 +1,27 @@
+# Publicação do servidor em tempo real no Render (Blueprint).
+# No Render: New > Blueprint > escolha este repositório > Apply.
+# Sem banco: o plano gratuito do Render tem só 1 PostgreSQL por conta (já usado pelo Éclat),
+# então aqui a fila fica em memória e recomeça quando o servidor reinicia.
+services:
+  - type: web
+    name: painel-tempo-real
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerContext: ./servidor
+    dockerfilePath: ./servidor/Dockerfile
+    healthCheckPath: /saude
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - servidor/**
+        - render.yaml
+    envVars:
+      - key: JWT_SEGREDO
+        generateValue: true
+      - key: SENHA_ATENDENTE
+        value: atendente2026
+      - key: ORIGENS_PERMITIDAS
+        value: https://biabruna19.github.io
+      - key: NODE_ENV
+        value: production
