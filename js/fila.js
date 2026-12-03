@@ -6,6 +6,8 @@
  * - Regra da fila (igual à versão original): prioritários primeiro,
  *   e dentro de cada tipo, quem chegou antes.
  * - Tempo estimado: 5 min por senha normal e 8 min por prioritária.
+ * - Com o servidor em tempo real (js/tempo-real.js), a fila vem do servidor e é a
+ *   mesma em todos os aparelhos; as ações viram pedidos ao servidor (Promises).
  */
 (function () {
     const CHAVE = 'hsc_fila';
@@ -38,6 +40,17 @@
     }
 
     let estado = ler();
+    const RT = window.TEMPO_REAL;
+    let remoto = false;
+    let deslocamento = 0; // diferença entre o relógio do servidor e o deste aparelho
+    if (RT) RT.aoEstado((m) => {
+        remoto = true;
+        deslocamento = m.agora - Date.now();
+        estado = m.estado;
+        avisar(m.evento);
+    });
+    // no modo servidor as ações devolvem a resposta dele; no local, o valor na hora
+    const pedir = (evento, dados) => RT.emitir(evento, dados);
     function salvar(evento) {
         estado.versao = (estado.versao || 0) + 1;
         estado.ultimoEvento = evento || null;
@@ -48,7 +61,7 @@
 
     // Outra aba mudou a fila
     window.addEventListener('storage', (e) => {
-        if (e.key !== CHAVE || !e.newValue) return;
+        if (remoto || e.key !== CHAVE || !e.newValue) return;
         const anterior = estado.versao;
         estado = JSON.parse(e.newValue);
         if (estado.versao !== anterior) avisar(estado.ultimoEvento);
@@ -69,6 +82,9 @@
 
     window.FILA = {
         GUICHES,
+        get remoto() { return remoto; },
+        // hora "do servidor" (para saber se uma chamada acabou de acontecer)
+        agora: () => Date.now() + deslocamento,
         estado: () => estado,
         emEspera,
         chamando,
@@ -78,6 +94,7 @@
         tempoTotal: () => minutosAte(emEspera().length),
 
         retirar(tipo) {
+            if (remoto) return pedir('retirar', { tipo: tipo === 'P' ? 'P' : 'N' }).then(r => r.senha);
             const letra = tipo === 'P' ? 'P' : 'N';
             estado.contador[letra] = (estado.contador[letra] || 0) + 1;
             const senha = {
@@ -93,6 +110,7 @@
         },
 
         chamarProxima() {
+            if (remoto) return pedir('chamar').then(r => r.senha);
             const atual = chamando();
             if (atual) atual.status = 'atendida';
             const proxima = emEspera()[0];
@@ -107,12 +125,14 @@
         },
 
         repetirChamada() {
+            if (remoto) return pedir('repetir').then(r => r.senha);
             const atual = chamando();
             if (atual) salvar({ tipo: 'chamada', id: atual.id, quando: Date.now(), repetida: true });
             return atual;
         },
 
         reiniciar() {
+            if (remoto) return pedir('reiniciar');
             estado = inicial();
             estado.senhas = [];
             estado.contador = { N: 0, P: 0 };
@@ -123,11 +143,15 @@
         // usado pelo "Desfazer" depois de reiniciar a fila
         copia: () => JSON.parse(JSON.stringify(estado)),
         restaurar(copia) {
+            if (remoto) return pedir('restaurar', { contador: copia.contador, proximoGuiche: copia.proximoGuiche, senhas: copia.senhas });
             const versao = estado.versao;
             estado = JSON.parse(JSON.stringify(copia));
             estado.versao = versao;
             salvar({ tipo: 'restaurada' });
         },
+
+        // chamada automática feita pelo servidor (só no modo servidor)
+        ligarAuto: (ligado) => pedir('auto', { ligado }),
 
         aoMudar: (fn) => ouvintes.push(fn),
     };

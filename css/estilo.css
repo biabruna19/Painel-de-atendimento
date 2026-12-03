@@ -359,6 +359,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 1px 6px; border-radius: 
 .historico strong { font-weight: 800; }
 
 .minha-senha-faixa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; margin-bottom: 22px; border-radius: var(--raio); background: var(--azul-claro); border: 1px solid #a7f3d0; }
+.minha-senha-faixa[hidden] { display: none; }
 .minha-senha-faixa strong { font-size: 1.1rem; }
 .minha-senha-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .minha-senha-acoes [hidden] { display: none; }
@@ -530,3 +531,21 @@ html.alto-contraste .aviso-acao { color: #ffe14d; text-decoration: underline; }
     .janela { background: none; backdrop-filter: none; }
     .janela-acoes, .janela-fechar, .avisos { display: none !important; }
 }
+
+/* ============ Servidor em tempo real ============ */
+.rt-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rt-situacao { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: .85rem; font-weight: 600; background: var(--fundo-2, #eef3f1); color: var(--tinta-2, #3d4b46); border: 1px solid rgba(0, 0, 0, .08); }
+.rt-situacao::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #9aa7a2; flex: none; }
+.rt-aovivo { background: #e6f6ee; color: #0d6b43; }
+.rt-aovivo::before { background: #18a660; box-shadow: 0 0 0 0 rgba(24, 166, 96, .6); animation: rtPulso 2s infinite; }
+.rt-conectando::before, .rt-reconectando::before { background: #e0a106; }
+@keyframes rtPulso { 70% { box-shadow: 0 0 0 9px rgba(24, 166, 96, 0); } 100% { box-shadow: 0 0 0 0 rgba(24, 166, 96, 0); } }
+.rt-tv { position: fixed; right: 18px; bottom: 18px; z-index: 50; opacity: .85; }
+.rt-login { max-width: 420px; padding: 30px 28px 26px; }
+.rt-login h2 { font-size: 1.35rem; padding-right: 40px; }
+.rt-login .janela-acoes { margin-top: 18px; padding: 0; justify-content: flex-start; }
+.rt-login label { display: block; font-weight: 600; margin: 16px 0 6px; }
+.rt-login input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #c9d3cf; font: inherit; }
+.rt-erro { color: #b42318; min-height: 1.2em; margin: 8px 0 0; font-size: .9rem; }
+.rt-demo { color: var(--tinta-3, #6b7a75); font-size: .85rem; margin: 4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .rt-aovivo::before { animation: none; } }

@@ -47,7 +47,7 @@
         desenhar(chamada);
         if (chamada) {
             const chave = `${evento.id}-${evento.quando}`;
-            if (chave !== ultimaAnunciada && Date.now() - evento.quando < 8000) {
+            if (chave !== ultimaAnunciada && FILA.agora() - evento.quando < 8000) {
                 ultimaAnunciada = chave;
                 CHAMADA.anunciar(estado.senhas.find(s => s.id === evento.id), { somAtivo });
             }
@@ -67,7 +67,19 @@
     $('tvSomSim').addEventListener('click', () => fecharAviso(true));
     $('tvSomNao').addEventListener('click', () => fecharAviso(false));
 
-    I18N.aoTrocar(() => { desenhar(false); letreiro(); relogio(); });
+    // selo discreto mostrando se a TV está ligada ao servidor
+    const selo = document.createElement('div');
+    selo.className = 'rt-situacao rt-tv';
+    document.body.appendChild(selo);
+    function desenharSelo() {
+        const st = window.TEMPO_REAL ? TEMPO_REAL.situacao : 'local';
+        selo.className = `rt-situacao rt-tv rt-${st}`;
+        selo.textContent = st === 'aovivo' ? t('rt.tv.aovivo') : st === 'local' ? t('rt.local') : t('rt.conectando');
+    }
+    if (window.TEMPO_REAL) TEMPO_REAL.aoMudarSituacao(desenharSelo);
+    desenharSelo();
+
+    I18N.aoTrocar(() => { desenhar(false); letreiro(); relogio(); desenharSelo(); });
     document.addEventListener('DOMContentLoaded', () => { I18N.aplicar(); desenhar(false); letreiro(); });
     relogio();
     setInterval(relogio, 1000);

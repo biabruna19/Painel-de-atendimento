@@ -1,0 +1,34 @@
+# Sobe o servidor em tempo real e o PostgreSQL com um comando:
+#   docker compose up --build
+# Servidor em http://localhost:3434 (o site usa com ?servidor=http://localhost:3434)
+services:
+  banco:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: painel
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d painel"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  servidor:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@banco:5432/painel
+      JWT_SEGREDO: troque-este-segredo
+      SENHA_ATENDENTE: atendente2026
+      PORTA: 3434
+      ORIGENS_PERMITIDAS: ""
+    ports:
+      - "3434:3434"
+    depends_on:
+      banco:
+        condition: service_healthy
+
+volumes:
+  dados:
