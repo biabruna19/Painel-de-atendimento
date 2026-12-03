@@ -43,7 +43,7 @@ Um painel de atendimento para um hospital fictício. A ideia é diminuir a fila 
 2. Retire algumas senhas normais e prioritárias e use **Chamar próxima**.
 3. Para ver o modo TV funcionando junto, clique em **Abrir modo TV**, ative o som e volte para a aba do painel.
 
-**Com o servidor (tempo real):** abra o painel em dois aparelhos diferentes (ou num navegador comum e numa aba anônima), retire uma senha em um e veja aparecer no outro. Para chamar senhas, entre como atendente com a senha de demonstração `atendente2026`.
+**Com o servidor (tempo real):** abra o painel em dois aparelhos diferentes (ou num navegador comum e numa aba anônima), retire uma senha em um e veja aparecer no outro. Para chamar senhas, entre como atendente com a senha de demonstração `atendente2026`. Na primeira visita do dia o servidor gratuito pode levar uns 50 segundos para acordar; enquanto isso, o site segue no modo local.
 
 **Sem o servidor:** tudo fica salvo no navegador de quem está testando, e as abas do mesmo computador se atualizam juntas.
 

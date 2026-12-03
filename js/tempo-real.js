@@ -12,7 +12,7 @@
  *   - ?servidor=off                    modo local (fica salvo; ?servidor=padrao desfaz)
  */
 (function () {
-    const SERVIDOR_PUBLICADO = '';
+    const SERVIDOR_PUBLICADO = 'https://painel-tempo-real.onrender.com';
     const CHAVE_URL = 'hsc_servidor';
     const CHAVE_TOKEN = 'hsc_token_atendente';
     const LIMITE_MS = 10000; // servidor gratuito "dormindo" pode demorar para acordar
