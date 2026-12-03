@@ -74,7 +74,7 @@ O `npm test` usa o banco de `DATABASE_URL_TESTE` (padrão `painel_teste`). O `te
 
 O `render.yaml` (na raiz do repositório) publica o servidor de graça no Render: **New +** → **Blueprint** → escolher o repositório → **Apply**. Ele sobe **sem banco**, porque o plano gratuito do Render tem só um PostgreSQL por conta. A fila fica em memória e recomeça quando o servidor reinicia, o que para uma fila do dia faz sentido.
 
-Depois, coloque o endereço em `SERVIDOR_PUBLICADO`, no começo do `js/tempo-real.js`.
+Ele está publicado em https://painel-tempo-real.onrender.com (é o `SERVIDOR_PUBLICADO`, no começo do `js/tempo-real.js`). O site no GitHub Pages usa esse endereço.
 
 ## Organização
 
